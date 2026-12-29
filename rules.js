@@ -27,7 +27,14 @@
       ask: 'Where does this number come from? What was counted, and over what period?',
       // Dates have their own sign. Names such as COVID-19 and B12 are not amounts.
       ignore: new RegExp(`${DATE.source}|\\b[a-z]+-?\\d+\\b`, 'gi'),
-      patterns: [/\d/, /\b(?:half|double[sd]?|triple[sd]?|twice|dozens|hundreds|thousands|millions|billions|percent)\b/i]
+      patterns: [
+        /\d/,
+        /\b(?:half|double[sd]?|triple[sd]?|twice|dozens|hundreds|thousands|millions|billions|percent)\b/i,
+        /\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b(?![ -](?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)\b)/i,
+        // "One third" is an amount; an article plus ordinal needs a fraction context.
+        /\bone[ -](?:third|quarter|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\b(?!-)/i,
+        /\ba[ -](?:third|quarter|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\b(?=\s+(?:of|hundred|thousand|million|billion)\b|\s*(?:[.,;:!?)]|$))/i
+      ]
     },
     {
       id: 'vague-source', label: 'Unnamed source', weight: 3,

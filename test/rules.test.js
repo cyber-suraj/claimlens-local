@@ -5,8 +5,22 @@ const { findFlags, extractClaims, claimStatus, RULES } = require('../engine.js')
 // For each rule: sentences that should show the sign, and sentences that should not.
 const CASES = {
   number: {
-    yes: ['Memory improved by 40%', 'Prices doubled', 'It affects 2 million people', 'The plan cost $5', 'The soldiers march 20 miles', 'They march 10,000 steps'],
-    no: ['The law starts on October 1', 'It opened in 2019', 'COVID-19 is a disease', 'Vitamin B12 is a vitamin']
+    yes: [
+      'Memory improved by 40%', 'Prices doubled', 'It affects 2 million people', 'The plan cost $5',
+      'The soldiers march 20 miles', 'They march 10,000 steps',
+      'Three people died after the storm', 'A third of adults skip breakfast',
+      'Sales fell by a third.', 'One-quarter of the sample responded',
+      'One third voted no', 'Two-thirds of the survey participants agreed',
+      'The town planted twenty-five trees', 'They served NINETY meals',
+      ...'two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety'.split(' ')
+        .map(word => `The survey included ${word} people`)
+    ],
+    no: [
+      'The law starts on October 1', 'It opened in 2019', 'COVID-19 is a disease', 'Vitamin B12 is a vitamin',
+      'One of the players scored', 'It was the second time', 'A third party joined the discussion',
+      'She worked on the fifth floor', 'The committee appointed a third member',
+      'It was the twenty-first time', 'She lives on the twenty-fourth floor', 'Someone walked alone'
+    ]
   },
   'vague-source': {
     yes: ['New research proves it works', 'Experts warn against it', 'According to health experts, it is safe', 'It is scientifically proven'],
@@ -69,5 +83,12 @@ test('sensational wording asks for evidence rather than deciding truth', () => {
   assert.ok(rule && rule.label && rule.ask && rule.weight > 0);
   const { claims } = extractClaims('The shocking truth about the old bridge.');
   assert.deepEqual(claims[0].flags, ['sensational']);
+  assert.equal(claimStatus(claims[0]).status, 'UNVERIFIED');
+});
+
+
+test('written amounts are checkable without deciding truth', () => {
+  const { claims } = extractClaims('A third of adult volunteers arrived early.');
+  assert.ok(claims[0].flags.includes('number'));
   assert.equal(claimStatus(claims[0]).status, 'UNVERIFIED');
 });
