@@ -44,8 +44,14 @@ function loadHistory() {
 }
 
 function saveReport(report) {
-  const others = loadHistory().filter(item => item.id !== report.id);
-  localStorage.setItem(HISTORY_KEY, JSON.stringify([report, ...others].slice(0, HISTORY_LIMIT)));
+  try {
+    const others = loadHistory().filter(item => item.id !== report.id);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify([report, ...others].slice(0, HISTORY_LIMIT)));
+    return true;
+  } catch {
+    showToast('Report not saved. You can still edit and copy it.');
+    return false;
+  }
 }
 
 function countStatuses(claims) {
@@ -169,8 +175,9 @@ function openReport(report) {
 }
 
 function updateReport() {
-  saveReport(current);
+  const saved = saveReport(current);
   renderReport();
+  return saved;
 }
 
 function renderHistory() {
@@ -231,9 +238,9 @@ $('#claimsList').addEventListener('submit', event => {
   if (data.url.trim() && !url) { showToast('The source link must start with http:// or https://'); event.target.url.focus(); return; }
   if (!title && !url) { showToast('Enter a source name or link'); event.target.title.focus(); return; }
   current.claims[index].evidence.push({ title: title || new URL(url).hostname, url, relationship: data.relationship, excerpt: data.excerpt.trim() });
-  updateReport();
+  const saved = updateReport();
   $(`[data-claim="${index}"] summary`).focus();
-  showToast('Source added');
+  if (saved) showToast('Source added');
 });
 
 $('#claimsList').addEventListener('click', event => {
@@ -267,9 +274,12 @@ $$('.topbar nav a, .topbar .brand').forEach(link => link.addEventListener('click
 
 $('#themeBtn').addEventListener('click', () => {
   const dark = document.body.classList.toggle('dark');
-  localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+  try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); }
+  catch { showToast('Theme changed, but the preference was not saved.'); }
 });
-if (localStorage.getItem(THEME_KEY) === 'dark') document.body.classList.add('dark');
+try {
+  if (localStorage.getItem(THEME_KEY) === 'dark') document.body.classList.add('dark');
+} catch { /* Storage is unavailable; use the default theme. */ }
 
 const savedId = location.hash.match(/^#report=(.+)$/)?.[1];
 const savedReport = savedId && loadHistory().find(item => item.id === savedId);

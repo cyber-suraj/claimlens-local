@@ -49,7 +49,7 @@ npm test
 - It reads English text only.
 - It cannot read a web page from its address. Paste the text instead.
 - Opening a search link sends the search words to that site. The page also loads fonts from Google Fonts.
-- Reports are saved in one browser only.
+- Reports are saved in one browser only. If browser storage is unavailable or full, you can still edit and copy the current report, but it may not appear in History.
 
 ## Contributing
 
